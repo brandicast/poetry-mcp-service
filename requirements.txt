@@ -1,0 +1,5 @@
+mcp>=2.0,<3.0
+numpy>=2.0,<3.0
+onnxruntime>=1.20,<2.0
+opencc-python-reimplemented>=0.1.7
+tokenizers>=0.20,<1.0

@@ -1,0 +1,6 @@
+{
+  "extraPaths": ["src"],
+  "venvPath": ".",
+  "venv": ".venv",
+  "exclude": ["offline_tools", "resource", "database", "models", "dist", ".venv"]
+}

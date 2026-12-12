@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+/.venv/
+.pytest_cache/
+.coverage
+dist/
+build/
+/offline_tools/
+/resource/
+/database/chroma_data/
+/database/poetry_lite/
+/models/

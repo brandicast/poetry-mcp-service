@@ -1,0 +1,32 @@
+services:
+  poetry_mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: poetry_mcp
+    restart: unless-stopped
+    mem_limit: 320m
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8090"
+      MCP_TRANSPORT: "streamable-http"
+      POETRY_LITE_DIR: "/app/data/poetry_lite"
+      POETRY_MODEL_DIR: "/app/models/bge-small-zh-v1.5"
+      POETRY_ONNX_THREADS: "2"
+      LOG_LEVEL: "INFO"
+    volumes:
+      - ./database/poetry_lite:/app/data/poetry_lite:ro
+      - ./models/bge-small-zh-v1.5:/app/models/bge-small-zh-v1.5:ro
+    # 本機測試時可解除下方 ports 註解（僅綁定本機迴路，不對外網公開）：
+    ports:
+      - "127.0.0.1:8090:8090"
+
+# 若在遠端 VM (192.168.68.57) 要讓 gemini_agent 直接以 http://poetry_mcp:8090/mcp 存取，
+# 請取消下方 networks 註解並改為 gemini_agent 所在的共用 Docker 外部網路名稱（例如 bot_default）：
+#    networks:
+#      - agent_net
+#
+# networks:
+#   agent_net:
+#     external: true
+#     name: bot_default
