@@ -5,7 +5,7 @@ Usage:
     .\.venv\Scripts\python.exe test\interactive_recommend.py --auto-start
 
     # 2) 連線至已在背景或 Docker 執行的 MCP Server：
-    .\.venv\Scripts\python.exe test\interactive_recommend.py --url http://127.0.0.1:8090
+    .\.venv\Scripts\python.exe test\interactive_recommend.py --url http://127.0.0.1:7001
 
     # 3) 單次直接帶入提示詞查詢：
     .\.venv\Scripts\python.exe test\interactive_recommend.py --auto-start --prompt "傍晚下過小雨的老巷，有點孤單但很平靜" --top_k 3
@@ -314,8 +314,8 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--url",
-        default="http://127.0.0.1:8090",
-        help="MCP Server 基底網址（預設 http://127.0.0.1:8090）",
+        default="http://127.0.0.1:7001",
+        help="MCP Server 基底網址（預設 http://127.0.0.1:7001）",
     )
     parser.add_argument(
         "--auto-start",

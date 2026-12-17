@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     POETRY_MODEL_DIR=/app/models/bge-small-zh-v1.5 \
     POETRY_ONNX_THREADS=2 \
     MCP_HOST=0.0.0.0 \
-    MCP_PORT=8090 \
+    MCP_PORT=7001 \
     MCP_TRANSPORT=streamable-http
 
 WORKDIR /app
@@ -29,9 +29,9 @@ RUN useradd --create-home --shell /bin/bash appuser \
 
 USER appuser
 
-EXPOSE 8090
+EXPOSE 7001
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=3)"
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7001/health', timeout=3)"
 
 CMD ["python", "src/mcp_server.py"]

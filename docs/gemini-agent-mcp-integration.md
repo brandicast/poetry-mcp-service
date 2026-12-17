@@ -13,8 +13,9 @@
 | 項目 | 設定值 | 說明 |
 |---|---|---|
 | **MCP Transport** | **Streamable HTTP** | 官方 `mcp` SDK 2.x（相容 2025-03-26 / 2025-06-18 MCP 協定） |
-| **Docker 內網端點** | `http://poetry_mcp:8090/mcp` | `gemini_agent` 與 `poetry_mcp` 位於同一個 Docker 網路時使用 |
-| **本機測試端點** | `http://127.0.0.1:8090/mcp` | 本機開發測試時使用 |
+| **Docker 內網端點** | `http://poetry_mcp:7001/mcp` | `gemini_agent` 與 `poetry_mcp` 位於同一個 Docker 網路時使用 |
+| **區網端點** | `http://192.168.68.57:7001/mcp` | 僅限區網存取，不對外網公開；多網卡主機可透過 `MCP_BIND_IP=192.168.68.57` 鎖定區網網卡 |
+| **本機測試端點** | `http://127.0.0.1:7001/mcp` | 本機開發測試時使用 |
 | **健康檢查端點** | `GET /health` | 回傳 `{"status": "ok", "total_poems": 91189, ...}` |
 | **讀寫權限** | 純唯讀（Read-Only） | 所有 Tools 皆標記 `readOnlyHint=True` |
 | **文字編碼** | 強制正體中文（`s2twp`） | 查詢參數傳簡體字會自動轉正體比對，回傳一律為正體中文 |
@@ -167,7 +168,7 @@ class PoetryMcpGateway:
     ) -> None:
         self.mcp_url = (
             mcp_url
-            or os.getenv("POETRY_MCP_URL", "http://poetry_mcp:8090/mcp")
+            or os.getenv("POETRY_MCP_URL", "http://poetry_mcp:7001/mcp")
         ).strip()
         self.timeout_seconds = timeout_seconds
 
@@ -353,22 +354,25 @@ if __name__ == "__main__":
      ```bash
      docker inspect gemini_agent --format '{{json .NetworkSettings.Networks}}'
      ```
-   - 在本專案 `docker-compose.yml` 取消 `networks` 註解，填入該網路名稱（例如 `bot_default`），並確認 `mem_limit: 320m` 已套用。
+   - 在本專案 `docker-compose.yml` 取消 `networks` 註解，填入該網路名稱（例如 `bot_default`），並確認採用 Compose v1 格式（`version: "2.4"`、`build.network: host` 與 `mem_limit: 320m`）。
+   - 服務預設將 `7001` 埠綁定對區網公開（請勿對公網開放 `7001` 埠；多網卡主機可設定 `MCP_BIND_IP=192.168.68.57` 鎖定區網網卡）。
    - 啟動服務：
      ```bash
-     docker compose build
-     docker compose up -d
+     docker-compose build
+     docker-compose up -d
      ```
 3. **設定 `gemini_agent` 環境變數**：
    ```env
-   POETRY_MCP_URL=http://poetry_mcp:8090/mcp
+   POETRY_MCP_URL=http://poetry_mcp:7001/mcp
    ```
+   （若為 Docker 網路以外的區網用戶端連線，請改用 `http://192.168.68.57:7001/mcp`。）
 4. **上線驗證**：
    - 檢查容器健康狀態與記憶體使用量：
      ```bash
      docker ps --filter name=poetry_mcp
      docker stats --no-stream poetry_mcp
-     curl http://127.0.0.1:8090/health
+     curl http://127.0.0.1:7001/health
+     curl http://192.168.68.57:7001/health
      ```
    - 從 `gemini_agent` 容器內部測試連通與 Tool 呼叫：
      ```bash
@@ -378,7 +382,7 @@ if __name__ == "__main__":
      from mcp.client.streamable_http import streamable_http_client
 
      async def main():
-         async with streamable_http_client('http://poetry_mcp:8090/mcp') as (r, w):
+         async with streamable_http_client('http://poetry_mcp:7001/mcp') as (r, w):
              async with ClientSession(r, w) as s:
                  await s.initialize()
                  tools = await s.list_tools()

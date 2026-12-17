@@ -80,7 +80,7 @@ class McpConfigTests(unittest.TestCase):
     def test_load_mcp_config_defaults_and_overrides(self) -> None:
         cfg = load_mcp_config({})
         self.assertEqual(cfg.host, "127.0.0.1")
-        self.assertEqual(cfg.port, 8090)
+        self.assertEqual(cfg.port, 7001)
         self.assertEqual(cfg.transport, "streamable-http")
         self.assertEqual(cfg.onnx_threads, 2)
 

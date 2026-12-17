@@ -5,7 +5,7 @@ Usage:
     .\.venv\Scripts\python.exe test\test_mcp_api.py --auto-start
 
     # 2) 測試已在背景或 Docker 執行的 MCP Server：
-    .\.venv\Scripts\python.exe test\test_mcp_api.py --url http://127.0.0.1:8090
+    .\.venv\Scripts\python.exe test\test_mcp_api.py --url http://127.0.0.1:7001
 """
 
 from __future__ import annotations
@@ -234,8 +234,8 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--url",
-        default="http://127.0.0.1:8090",
-        help="MCP Server 基底網址（預設 http://127.0.0.1:8090）",
+        default="http://127.0.0.1:7001",
+        help="MCP Server 基底網址（預設 http://127.0.0.1:7001）",
     )
     parser.add_argument(
         "--auto-start",

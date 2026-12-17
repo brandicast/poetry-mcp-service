@@ -59,7 +59,7 @@ py -m venv .venv
 
 ### 3. 手動啟動 MCP Server
 ```powershell
-# Streamable HTTP 模式（預設 http://127.0.0.1:8090/mcp，含 GET /health）
+# Streamable HTTP 模式（預設 http://127.0.0.1:7001/mcp，含 GET /health）
 .\.venv\Scripts\python.exe src\mcp_server.py
 
 # stdio 模式（供本機 CLI Agent 直接掛載）
@@ -74,11 +74,11 @@ py -m venv .venv
    mkdir -p models
    tar -xzf bge-small-zh-v1.5-int8.tar.gz -C models/
    ```
-2. 依 [docker-compose.yml](docker-compose.yml) 註解說明接入目標 Agent 的共用 Docker 網路，啟動容器：
+2. 依 [docker-compose.yml](docker-compose.yml) 註解說明接入目標 Agent 的共用 Docker 網路，並使用 `docker-compose`（v1）建置與啟動容器（預設對區網公開 `7001` 埠且不對外網開放，多網卡主機可設定 `MCP_BIND_IP=192.168.68.57`，並已設定 `build.network: host` 以確保 VM 建置穩定）：
    ```bash
-   docker compose build
-   docker compose up -d
-   curl http://127.0.0.1:8090/health
+   docker-compose build
+   docker-compose up -d
+   curl http://127.0.0.1:7001/health
    ```
 3. AI Agent（如 `gemini_agent`）的 MCP Client 實作與配詩呼叫策略，請參閱 **[docs/gemini-agent-mcp-integration.md](docs/gemini-agent-mcp-integration.md)**。
 

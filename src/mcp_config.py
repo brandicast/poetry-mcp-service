@@ -56,7 +56,7 @@ def load_mcp_config(env: Mapping[str, str] | None = None) -> McpConfig:
     if not host:
         raise ValueError("MCP_HOST 不可空白。")
 
-    port = _parse_positive_int(source.get("MCP_PORT", "8090"), "MCP_PORT")
+    port = _parse_positive_int(source.get("MCP_PORT", "7001"), "MCP_PORT")
     if port > 65535:
         raise ValueError(f"MCP_PORT 必須介於 1 與 65535 之間，目前為：{port}")
 
