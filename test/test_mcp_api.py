@@ -133,33 +133,33 @@ async def _run_mcp_checks(mcp_url: str) -> tuple[int, int]:
 
             # Check 4: recommend_poetry (2 realistic scenarios)
             print("\n[4/6] 測試 Tool: recommend_poetry（照片與對話意境配詩）...")
-            scenarios = [
-                {
-                    "label": "雨後老巷照片",
-                    "args": {
+            scenarios: list[tuple[str, dict[str, Any]]] = [
+                (
+                    "雨後老巷照片",
+                    {
                         "scene_description": "傍晚下過小雨的安靜老巷，路燈倒映在積水上，微涼但內心平靜",
                         "mood": "孤寂平靜",
                         "imagery": "細雨、黃昏、街燈",
                         "top_k": 3,
                     },
-                },
-                {
-                    "label": "山頂雲海日出",
-                    "args": {
+                ),
+                (
+                    "山頂雲海日出",
+                    {
                         "scene_description": "清晨登上山頂看見雲海翻湧與金色日出，胸懷開闊",
                         "mood": "豪邁開闊",
                         "top_k": 3,
                     },
-                },
+                ),
             ]
-            for scenario in scenarios:
+            for label, tool_args in scenarios:
                 t0 = time.perf_counter()
                 rec = _extract_payload(
-                    await session.call_tool("recommend_poetry", scenario["args"])
+                    await session.call_tool("recommend_poetry", tool_args)
                 )
                 ms = (time.perf_counter() - t0) * 1000.0
-                assert rec["count"] >= 1, f"{scenario['label']} 未回傳結果"
-                print(f"  [{scenario['label']}] {ms:.1f} ms -> {rec['count']} 筆：")
+                assert rec["count"] >= 1, f"{label} 未回傳結果"
+                print(f"  [{label}] {ms:.1f} ms -> {rec['count']} 筆：")
                 for idx, item in enumerate(rec["results"], start=1):
                     print(
                         f"    {idx}. 《{item['title']}》— {item['author']} "
